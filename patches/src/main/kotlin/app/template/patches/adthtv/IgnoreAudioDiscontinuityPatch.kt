@@ -17,7 +17,7 @@ val ignoreAudioDiscontinuityPatch = bytecodePatch(
     default = true,
 ) {
     compatibleWith(
-        packageName = "com.tolka.airialtv_atsc_launcher",
+        packageName = "com.adth.tv_viewer",
         name = "ADTH TV",
         description = "ADTH NextGen TV Launcher",
         apkFileType = ApkFileType.APK,
