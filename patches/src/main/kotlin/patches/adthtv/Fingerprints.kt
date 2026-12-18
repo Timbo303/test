@@ -1,4 +1,4 @@
-package app.template.patches.adthtv
+package patches.adthtv
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.literal
