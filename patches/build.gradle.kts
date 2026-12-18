@@ -10,15 +10,15 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "app.template.patches.adthtv"
 
 patches {
     // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
+        name = "ADTH TV Exoplayer Fix"
+        description = "Fixes The Freezing Issue (Hopefully)"
+        source = "git@github.com:Timbo303/test.git"
+        author = "Timbo303"
         contact = "na"
         website = "na"
         license = "GPLv3"
