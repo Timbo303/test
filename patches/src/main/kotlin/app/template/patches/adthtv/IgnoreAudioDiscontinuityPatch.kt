@@ -1,9 +1,9 @@
-package app.template.patches.adthtv
+package patches.adthtv
 
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.patch.bytecodePatch
-import app.template.patches.shared.COMPATIBILITY_ADTH_TV
+import patches.adthtv.COMPAT
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
