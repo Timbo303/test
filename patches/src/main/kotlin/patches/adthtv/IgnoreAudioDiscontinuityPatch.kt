@@ -8,13 +8,13 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
-@Suppress("unused")
+
 val ignoreAudioDiscontinuityPatch = bytecodePatch(
     name = "Ignore audio timestamp discontinuity",
     description = "Resyncs the ExoPlayer audio clock on ATSC 3.0 timestamp jumps instead of firing a fatal AudioSink error.",
     default = true,
 ) {
-    compatibleWith(COMPATIBILITY_ADTH_TV)
+    compatibleWith(COMPAT)
 
     execute {
         val method = handleBufferFingerprint.method
