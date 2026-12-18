@@ -5,7 +5,7 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.FormFactor
 
-val COMPATIBILITY_ADTH_TV = Compatibility(
+val COMPATIBILITY_ADTH_TV = compatibility(
     name = "ADTH TV",
     packageName = "com.adth.tv_viewer",
     description = "ADTH TV Nextgen TV",
