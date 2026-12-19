@@ -10,7 +10,7 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template.patches.adthtv"
+group = "patches.adthtv"
 
 patches {
     // TODO: Update this section with your project details.
