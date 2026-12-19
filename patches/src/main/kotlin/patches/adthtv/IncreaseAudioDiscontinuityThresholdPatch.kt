@@ -35,3 +35,4 @@ val increaseAudioDiscontinuityThresholdPatch = bytecodePatch(
             "const-wide/32 v$register, 0x989680",
         )
     }
+}
