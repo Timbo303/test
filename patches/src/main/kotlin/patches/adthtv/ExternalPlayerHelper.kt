@@ -1,4 +1,4 @@
-package app.template.extension
+package patches.adthtv
 
 import android.annotation.SuppressLint
 import android.app.Application
