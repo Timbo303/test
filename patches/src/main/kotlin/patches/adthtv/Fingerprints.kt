@@ -1,17 +1,14 @@
 package patches.adthtv
 
-import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.literal
-import app.morphe.patcher.opcode
-import com.android.tools.smali.dexlib2.Opcode
+import app.morphe.patcher.fingerprint
+import com.android.tools.smali.dexlib2.AccessFlags
 
-internal val handleBufferFingerprint = Fingerprint(
-    returnType = "Z",
-    filters = listOf(
-        literal(200000L),
-        opcode(Opcode.IGET_OBJECT),
-        opcode(Opcode.NEW_INSTANCE),
-        opcode(Opcode.INVOKE_DIRECT),
-        opcode(Opcode.INVOKE_INTERFACE),
-    ),
-)
+internal val launchExternalPlayerFingerprint = fingerprint {
+    accessFlags(AccessFlags.PUBLIC)
+    returns("V")
+    // Match the string or method call used right before ExoPlayer starts playback.
+    // Open com.adth.tv_viewer in JADX, search for "setMediaItem" or "fromUri",
+    // and replace the parameters/strings below with the enclosing method's details.
+    parameters("Ljava/util/List;")
+    strings("http://127.0.0.1") // ADTH's local tuner HTTP server prefix, if applicable
+}
