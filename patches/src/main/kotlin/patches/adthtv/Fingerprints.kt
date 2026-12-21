@@ -9,6 +9,6 @@ internal val setMediaItemsFingerprint = fingerprint {
     parameters("Ljava/util/List;", "Z")
     custom { method, classDef ->
         method.name == "setMediaItems" &&
-            classDef.type.startsWith("Lcom/google/android/exoplayer2/")
+            classDef.type == "Lcom/google/android/exoplayer2/ExoPlayerImpl;"
     }
 }
