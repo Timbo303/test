@@ -52,7 +52,7 @@ val externalPlayerPatch = bytecodePatch(
                 iget-object v0, p0, ${setMediaItemsFingerprint.classDef.type}->${contextField.name}:Landroid/content/Context;
 
                 # Launch external player and return early
-                invoke-static {v0, v1}, Lapp/template/extension/ExternalPlayerHelper;->launchExternalPlayer(Landroid/content/Context;Landroid/net/Uri;)V
+                invoke-static {v0, v1}, Lpatches/adthtv/ExternalPlayerHelper;->launchExternalPlayer(Landroid/content/Context;Landroid/net/Uri;)V
                 return-void
 
                 :continue_normal
