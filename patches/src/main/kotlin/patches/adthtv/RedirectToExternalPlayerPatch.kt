@@ -2,60 +2,63 @@ package patches.adthtv
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
 @Suppress("unused")
-val redirectToExternalPlayerPatch = bytecodePatch(
-    name = "Redirect ExoPlayer setMediaItems to external player",
-    description = "Extracts the MediaItem URI in setMediaItems and opens it in an external video player.",
+val externalPlayerPatch = bytecodePatch(
+    name = "Launch stream in external player",
+    description = "Redirects ADTH TV playback to an external video player using Intent.ACTION_VIEW.",
 ) {
     compatibleWith(COMPAT)
 
+    extendWith("extensions/extension.mpe")
+
     execute {
-        setMediaItemsFingerprint.method.addInstructions(
-            0,
-            """
-            # Guard against an empty MediaItem list
-            invoke-interface {p1}, Ljava/util/List;->isEmpty()Z
-            move-result v0
-            if-eqz v0, :cond_continue
-            return-void
+        setMediaItemsFingerprint.method.apply {
+            // Find the Context field on ExoPlayerImpl / SimpleExoPlayer
+            val contextField = setMediaItemsFingerprint.classDef.fields.firstOrNull {
+                it.type == "Landroid/content/Context;"
+            } ?: error("Could not find Context field on ${setMediaItemsFingerprint.classDef.type}")
 
-            :cond_continue
-            # Get first MediaItem: MediaItem item = (MediaItem) p1.get(0)
-            const/4 v0, 0x0
-            invoke-interface {p1, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
-            move-result-object v0
-            check-cast v0, Lcom/google/android/exoplayer2/MediaItem;
+            // Note: Verify exact MediaItem & PlaybackProperties class names in your APK's ExoPlayer package
+            // Common ExoPlayer 2: Lcom/google/android/exoplayer2/MediaItem;
+            // Media3: Landroidx/media3/common/MediaItem;
+            val mediaItemClass = "Lcom/google/android/exoplayer2/MediaItem;"
+            val playbackPropsClass = "Lcom/google/android/exoplayer2/MediaItem\$PlaybackProperties;"
 
-            # Extract Uri: Uri uri = item.playbackProperties.uri
-            # Reuse p1 to hold the Uri so we stay within .registers 4
-            iget-object v0, v0, Lcom/google/android/exoplayer2/MediaItem;->playbackProperties:Lcom/google/android/exoplayer2/MediaItem${'$'}PlaybackProperties;
-            if-eqz v0, :cond_exit
-            iget-object p1, v0, Lcom/google/android/exoplayer2/MediaItem${'$'}PlaybackProperties;->uri:Landroid/net/Uri;
+            // Ensure the method has enough local registers (v0, v1, v2) or adjust to existing registers
+            addInstructions(
+                0,
+                """
+                # Check if List<MediaItem> (p1) is non-empty
+                invoke-interface {p1}, Ljava/util/List;->isEmpty()Z
+                move-result v0
+                if-nez v0, :continue_normal
 
-            # Build Intent(Intent.ACTION_VIEW) in v0
-            new-instance v0, Landroid/content/Intent;
-            const-string p2, "android.intent.action.VIEW"
-            invoke-direct {v0, p2}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+                # Get MediaItem at index 0
+                const/4 v0, 0x0
+                invoke-interface {p1, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
+                move-result-object v0
+                check-cast v0, $mediaItemClass
 
-            # Set data and MIME type: intent.setDataAndType(uri, "video/*")
-            const-string p2, "video/*"
-            invoke-virtual {v0, p1, p2}, Landroid/content/Intent;->setDataAndType(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;
+                # Extract MediaItem.playbackProperties (or localConfiguration in newer ExoPlayer/Media3)
+                iget-object v0, v0, $mediaItemClass->playbackProperties:$playbackPropsClass
+                if-eqz v0, :continue_normal
 
-            # Add FLAG_ACTIVITY_NEW_TASK (0x10000000) required when launching from Application context
-            const/high16 p2, 0x10000000
-            invoke-virtual {v0, p2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+                # Extract Uri from PlaybackProperties
+                iget-object v1, v0, $playbackPropsClass->uri:Landroid/net/Uri;
 
-            # Obtain Application Context via ActivityThread.currentApplication()
-            invoke-static {}, Landroid/app/ActivityThread;->currentApplication()Landroid/app/Application;
-            move-result-object p1
-            if-eqz p1, :cond_exit
+                # Load Context from this (p0)
+                iget-object v0, p0, ${setMediaItemsFingerprint.classDef.type}->${contextField.name}:Landroid/content/Context;
 
-            invoke-virtual {p1, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+                # Launch external player and return early
+                invoke-static {v0, v1}, Lapp/template/extension/ExternalPlayerHelper;->launchExternalPlayer(Landroid/content/Context;Landroid/net/Uri;)V
+                return-void
 
-            :cond_exit
-            return-void
-            """.trimIndent()
-        )
+                :continue_normal
+                nop
+                """.trimIndent()
+            )
+        }
     }
 }
