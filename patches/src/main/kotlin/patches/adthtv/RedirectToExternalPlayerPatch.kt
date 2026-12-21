@@ -8,7 +8,7 @@ val redirectToExternalPlayerPatch = bytecodePatch(
     name = "Redirect ExoPlayer setMediaItems to external player",
     description = "Extracts the MediaItem URI in setMediaItems and opens it in an external video player.",
 ) {
-    compatibleWith(COMPATIBILITY_ADTH_TV)
+    compatibleWith(COMPAT)
 
     execute {
         setMediaItemsFingerprint.method.addInstructions(
