@@ -8,7 +8,7 @@ val redirectToExternalPlayerPatch = bytecodePatch(
     name = "Redirect ExoPlayer setMediaItems to external player",
     description = "Extracts the MediaItem URI in setMediaItems and opens it in an external video player.",
 ) {
-    compatibleWith(COMPAT)
+    compatibleWith(COMPATIBILITY_ADTH_TV)
 
     execute {
         setMediaItemsFingerprint.method.addInstructions(
@@ -27,11 +27,11 @@ val redirectToExternalPlayerPatch = bytecodePatch(
             move-result-object v0
             check-cast v0, Lcom/google/android/exoplayer2/MediaItem;
 
-            # Extract Uri: Uri uri = item.localConfiguration.uri
+            # Extract Uri: Uri uri = item.playbackProperties.uri
             # Reuse p1 to hold the Uri so we stay within .registers 4
-            iget-object v0, v0, Lcom/google/android/exoplayer2/MediaItem;->localConfiguration:Lcom/google/android/exoplayer2/MediaItem${'$'}LocalConfiguration;
+            iget-object v0, v0, Lcom/google/android/exoplayer2/MediaItem;->playbackProperties:Lcom/google/android/exoplayer2/MediaItem${'$'}PlaybackProperties;
             if-eqz v0, :cond_exit
-            iget-object p1, v0, Lcom/google/android/exoplayer2/MediaItem${'$'}LocalConfiguration;->uri:Landroid/net/Uri;
+            iget-object p1, v0, Lcom/google/android/exoplayer2/MediaItem${'$'}PlaybackProperties;->uri:Landroid/net/Uri;
 
             # Build Intent(Intent.ACTION_VIEW) in v0
             new-instance v0, Landroid/content/Intent;
