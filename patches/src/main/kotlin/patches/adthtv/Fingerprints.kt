@@ -2,28 +2,27 @@ package patches.adthtv
 
 import app.morphe.patcher.fingerprint
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
-// Matches the method that formats "Player: IjkMediaPlayer" and calls Settings.getPlayer()
-internal val playerHudInfoFingerprint = fingerprint {
-    strings(
-        "Player: AndroidMediaPlayer",
-        "Player: IjkMediaPlayer",
-        "Player: IjkExoMediaPlayer",
-    )
-}
+internal val createPlayerMethodFingerprint = fingerprint {
+    parameters("I")
+    custom { method, _ ->
+        val instructions = method.implementation?.instructions ?: return@custom false
+        var hasSwitch = false
+        var createsPlayer = false
 
-// Fallback: Matches Settings.getPlayer() directly by its bytecode pattern:
-// calls SharedPreferences.getString(String, String) -> Integer.parseInt(String) -> returns I
-internal val settingsGetPlayerFingerprint = fingerprint {
-    returns("I")
-    parameters()
-    opcodes(
-        Opcode.INVOKE_VIRTUAL,    // context.getString(R.string.pref_key_player)
-        Opcode.MOVE_RESULT_OBJECT,
-        Opcode.INVOKE_INTERFACE,  // sharedPreferences.getString(key, "0")
-        Opcode.MOVE_RESULT_OBJECT,
-        Opcode.INVOKE_STATIC,     // Integer.parseInt(str)
-        Opcode.MOVE_RESULT,
-        Opcode.RETURN,
-    )
+        for (insn in instructions) {
+            if (insn.opcode == Opcode.PACKED_SWITCH || insn.opcode == Opcode.SPARSE_SWITCH) {
+                hasSwitch = true
+            }
+            if (insn.opcode == Opcode.NEW_INSTANCE) {
+                val type = ((insn as? ReferenceInstruction)?.reference as? TypeReference)?.type ?: ""
+                if (type.contains("IjkMediaPlayer") || type.contains("AndroidMediaPlayer") || type.contains("IjkExoMediaPlayer")) {
+                    createsPlayer = true
+                }
+            }
+        }
+        hasSwitch && createsPlayer
+    }
 }
