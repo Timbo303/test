@@ -9,7 +9,7 @@ val forcePlayerEnginePatch = bytecodePatch(
     name = "Force built-in player engine",
     description = "Forces ADTH TV to use a specific built-in player backend (AndroidMediaPlayer, IjkMediaPlayer, or IjkExoMediaPlayer).",
 ) {
-    compatibleWith("com.adth.tv_viewer")
+    compatibleWith(COMPAT)
 
     val playerEngine by stringOption(
         key = "playerEngine",
