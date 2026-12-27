@@ -1,14 +1,8 @@
 package patches.adthtv
 
-import app.morphe.patcher.Fingerprint
-import com.android.tools.smali.dexlib2.AccessFlags
+import app.morphe.patcher.fingerprint
 
-internal val setMediaItemsFingerprint = Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC),
-    returnType = "V",
-    parameters = listOf("Ljava/util/List;", "Z"),
-    custom = { method, classDef ->
-        method.name == "setMediaItems" &&
-            (classDef.type.contains("ExoPlayer") || classDef.superclass?.contains("BasePlayer") == true)
-    }
-)
+internal val getPlayerTypeFingerprint = fingerprint {
+    returns("I") // Returns the integer player constant (1, 2, or 3)
+    strings("pref.player")
+}
