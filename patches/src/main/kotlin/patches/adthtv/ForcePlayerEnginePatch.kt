@@ -40,8 +40,7 @@ val forcePlayerEnginePatch = bytecodePatch(
             .firstOrNull { it.returnType == "I" && it.parameterTypes.isEmpty() }
             ?: throw PatchException("Could not find getPlayer() call in HUD info method")
 
-        val targetMethod = proxy(classes.first { it.type == getPlayerRef.definingClass })
-            .mutableClass
+        val targetMethod = mutableClassDefBy(getPlayerRef.definingClass)
             .methods
             .first { it.name == getPlayerRef.name && it.parameterTypes.isEmpty() && it.returnType == "I" }
 
