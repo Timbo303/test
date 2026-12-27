@@ -27,11 +27,11 @@ val forcePlayerEnginePatch = bytecodePatch(
     execute {
         val engineId = playerEngine!!.toInt()
 
-        getPlayerTypeFingerprint.method.addInstructions(
+        // p1 is the 'int playerType' parameter in createPlayer(int playerType)
+        createPlayerFingerprint.method.addInstructions(
             0,
             """
-                const/4 v0, 0x$engineId
-                return v0
+                const/4 p1, 0x$engineId
             """.trimIndent()
         )
     }
