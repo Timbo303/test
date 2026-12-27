@@ -1,8 +1,15 @@
 package patches.adthtv
 
 import app.morphe.patcher.fingerprint
+import com.android.tools.smali.dexlib2.Opcode
 
-internal val getPlayerTypeFingerprint = fingerprint {
-    returns("I") // Returns the integer player constant (1, 2, or 3)
-    strings("pref.player")
+internal val createPlayerFingerprint = fingerprint {
+    returns("Ltv/danmaku/ijk/media/player/IMediaPlayer;")
+    parameters("I")
+    opcodes(
+        Opcode.PACKED_SWITCH, // switch (playerType)
+    )
+    custom { method, classDef ->
+        classDef.type.endsWith("IjkVideoView;") || method.name == "createPlayer"
+    }
 }
